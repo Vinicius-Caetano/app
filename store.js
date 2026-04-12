@@ -1,20 +1,6 @@
 import { firebaseConfig, firebaseReady } from "./firebase-config.js";
-import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
-import {
-  collection,
-  deleteDoc,
-  doc,
-  getFirestore,
-  onSnapshot,
-  orderBy,
-  query,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-} from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
-const APP_ID = "lunara-studio-premium";
-const STORAGE_KEY = `${APP_ID}:fallback-state`;
+const STORAGE_KEY = "luriane-lissa-state-v2";
 const DEFAULT_CONFIG = {
   agenda: {
     startHour: "09:00",
@@ -109,24 +95,16 @@ const SAMPLE = {
   ],
 };
 
-const dbApp = firebaseReady ? getApps().length ? getApp() : initializeApp(firebaseConfig) : null;
-export const db = dbApp ? getFirestore(dbApp) : null;
-const fallback = loadFallbackState();
-const localSubs = new Map();
+const state = loadState();
+const listeners = new Map();
 
-function nowISO() {
-  return new Date().toISOString();
-}
+export const dbReady = firebaseReady;
+export const dbMode = firebaseReady ? "firebase" : "local";
 
-function todayISO() {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
+function nowISO() { return new Date().toISOString(); }
+function todayISO() { return new Date().toISOString().slice(0, 10); }
 
-function loadFallbackState() {
+function loadState() {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) {
     const seed = {
@@ -144,7 +122,7 @@ function loadFallbackState() {
   try {
     const parsed = JSON.parse(raw);
     return {
-      configs: parsed.configs || DEFAULT_CONFIG,
+      configs: mergeConfig(DEFAULT_CONFIG, parsed.configs || {}),
       professionals: parsed.professionals || [],
       clients: parsed.clients || [],
       services: parsed.services || [],
@@ -154,108 +132,84 @@ function loadFallbackState() {
     };
   } catch {
     localStorage.removeItem(STORAGE_KEY);
-    return loadFallbackState();
+    return loadState();
   }
 }
 
-function persistFallback() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
+function persist() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-function collectionData(name) {
-  if (name === "configs") return fallback.configs;
-  return fallback[name] || [];
+function emit(name) {
+  (listeners.get(name) || []).forEach((fn) => fn(snapshot(name)));
 }
 
-function setCollectionData(name, value) {
-  if (name === "configs") fallback.configs = value;
-  else fallback[name] = value;
-  persistFallback();
-  notifyLocal(name);
+function snapshot(name) {
+  if (name === "configs") return structuredClone(state.configs);
+  return structuredClone(state[name] || []);
 }
 
-function notifyLocal(name) {
-  const listeners = localSubs.get(name) || [];
-  const payload = name === "configs" ? { ...fallback.configs } : [...collectionData(name)];
-  listeners.forEach((cb) => cb(payload));
+function mergeConfig(base, extra) {
+  return {
+    agenda: { ...base.agenda, ...(extra?.agenda || {}) },
+    fees: { ...base.fees, ...(extra?.fees || {}) },
+  };
 }
 
 export function onCollection(name, callback) {
-  if (db) {
-    const q = query(collection(db, name), orderBy("updatedAt", "desc"));
-    return onSnapshot(q, (snap) => {
-      const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      callback(rows);
-    });
-  }
-  const bucket = localSubs.get(name) || [];
-  bucket.push(callback);
-  localSubs.set(name, bucket);
-  callback(name === "configs" ? { ...fallback.configs } : [...collectionData(name)]);
+  const arr = listeners.get(name) || [];
+  arr.push(callback);
+  listeners.set(name, arr);
+  callback(snapshot(name));
   return () => {
-    const next = (localSubs.get(name) || []).filter((cb) => cb !== callback);
-    localSubs.set(name, next);
+    listeners.set(name, (listeners.get(name) || []).filter((fn) => fn !== callback));
   };
 }
 
 export async function upsertRecord(name, id, data) {
-  const payload = {
-    ...data,
-    updatedAt: db ? serverTimestamp() : nowISO(),
-  };
-  if (db) {
-    const ref = doc(db, name, id || crypto.randomUUID());
-    await setDoc(ref, { ...payload, createdAt: payload.createdAt || serverTimestamp() }, { merge: true });
-    return ref.id;
-  }
-  const rows = [...collectionData(name)];
-  const next = id ? rows.findIndex((item) => item.id === id) : -1;
-  const record = {
-    ...data,
-    id: id || crypto.randomUUID(),
-    createdAt: rows[next]?.createdAt || nowISO(),
-    updatedAt: nowISO(),
-  };
   if (name === "configs") {
-    setCollectionData(name, { ...collectionData(name), ...data });
+    state.configs = mergeConfig(DEFAULT_CONFIG, data);
+    persist();
+    emit("configs");
     return "configs";
   }
-  if (next >= 0) rows[next] = { ...rows[next], ...record };
-  else rows.unshift(record);
-  setCollectionData(name, rows);
+  const list = state[name];
+  const now = nowISO();
+  const existingIndex = id ? list.findIndex((item) => item.id === id) : -1;
+  const record = { ...data, id: id || crypto.randomUUID(), updatedAt: now, createdAt: data.createdAt || now };
+  if (existingIndex >= 0) list[existingIndex] = { ...list[existingIndex], ...record };
+  else list.unshift(record);
+  persist();
+  emit(name);
   return record.id;
 }
 
-export async function deleteRecord(name, id) {
-  if (db) {
-    await deleteDoc(doc(db, name, id));
-    return;
-  }
-  if (name === "configs") return;
-  setCollectionData(name, collectionData(name).filter((item) => item.id !== id));
-}
-
 export async function patchRecord(name, id, data) {
-  if (db) {
-    await updateDoc(doc(db, name, id), { ...data, updatedAt: serverTimestamp() });
-    return;
-  }
-  const rows = [...collectionData(name)];
-  const index = rows.findIndex((item) => item.id === id);
+  if (name === "configs") return;
+  const list = state[name];
+  const index = list.findIndex((item) => item.id === id);
   if (index >= 0) {
-    rows[index] = { ...rows[index], ...data, updatedAt: nowISO() };
-    setCollectionData(name, rows);
+    list[index] = { ...list[index], ...data, updatedAt: nowISO() };
+    persist();
+    emit(name);
   }
 }
 
-export function getFirebaseState() {
+export async function deleteRecord(name, id) {
+  if (name === "configs") return;
+  state[name] = state[name].filter((item) => item.id !== id);
+  persist();
+  emit(name);
+}
+
+export function getState() {
+  return structuredClone(state);
+}
+
+export function getDefaults() {
+  return structuredClone(DEFAULT_CONFIG);
+}
+
+export function isFirebaseReady() {
   return firebaseReady;
-}
-
-export function getConfigDefaults() {
-  return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-}
-
-export function cloneDeep(value) {
-  return JSON.parse(JSON.stringify(value));
 }

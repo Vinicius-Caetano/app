@@ -3,49 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lunara Studio — Premium Salon App</title>
+    <title>Luriane Lissa</title>
     <meta name="description" content="Sistema premium de agenda, comandas, financeiro e cadastros com Firebase e Firestore." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="bg-orb orb-a"></div>
-    <div class="bg-orb orb-b"></div>
-    <div class="bg-orb orb-c"></div>
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
 
-    <div class="app-shell">
+    <main class="app">
       <header class="topbar glass">
         <div>
-          <p class="eyebrow">Luxury booking suite</p>
-          <h1>Lunara Studio</h1>
-          <p class="subtle">Agenda, comandas, financeiro e cadastros com visual premium e fluxo modular.</p>
+          <p class="eyebrow">Premium salon app</p>
+          <h1>Luriane Lissa</h1>
+          <p class="subtitle">Agenda, comandas, financeiro e cadastros em um layout sofisticado, modular e fácil de evoluir.</p>
         </div>
-        <div class="status-chip" id="firebaseStatus">Conectando...</div>
+        <div class="status" id="statusChip">Modo local ativo</div>
       </header>
 
-      <main id="viewRoot" class="view-root"></main>
+      <section id="viewRoot" class="view-root"></section>
+    </main>
 
-      <button class="fab" id="fabButton" title="Nova ação">＋</button>
-    </div>
+    <button id="fab" class="fab" title="Ação rápida">＋</button>
 
     <nav class="bottom-nav glass" aria-label="Navegação principal">
-      <button data-tab="home" class="nav-btn active">
-        <span>⌂</span><small>Início</small>
-      </button>
-      <button data-tab="agenda" class="nav-btn">
-        <span>◷</span><small>Agenda</small>
-      </button>
-      <button data-tab="comandas" class="nav-btn">
-        <span>▣</span><small>Comandas</small>
-      </button>
-      <button data-tab="financeiro" class="nav-btn">
-        <span>◈</span><small>Financeiro</small>
-      </button>
-      <button data-tab="config" class="nav-btn">
-        <span>⚙</span><small>Config</small>
-      </button>
+      <button class="nav-btn active" data-tab="home"><span>⌂</span><small>Início</small></button>
+      <button class="nav-btn" data-tab="agenda"><span>◷</span><small>Agenda</small></button>
+      <button class="nav-btn" data-tab="comandas"><span>▣</span><small>Comandas</small></button>
+      <button class="nav-btn" data-tab="financeiro"><span>◈</span><small>Financeiro</small></button>
+      <button class="nav-btn" data-tab="config"><span>⚙</span><small>Config</small></button>
     </nav>
 
     <div id="modalRoot"></div>
