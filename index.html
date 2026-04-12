@@ -1,45 +1,61 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Luriane Lissa</title>
-    <meta name="description" content="Sistema premium de agenda, comandas, financeiro e cadastros com Firebase e Firestore." />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <div class="orb orb-a"></div>
-    <div class="orb orb-b"></div>
-    <div class="orb orb-c"></div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luriane Lissa</title>
+  <meta name="description" content="Sistema premium de agenda, comandas, financeiro e cadastros com Firebase e Firestore." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg bg-a"></div>
+  <div class="bg bg-b"></div>
+  <div class="bg bg-c"></div>
 
-    <main class="app">
-      <header class="topbar glass">
-        <div>
-          <p class="eyebrow">Premium salon app</p>
-          <h1>Luriane Lissa</h1>
-          <p class="subtitle">Agenda, comandas, financeiro e cadastros em um layout sofisticado, modular e fácil de evoluir.</p>
+  <div class="shell">
+    <header class="hero glass">
+      <div class="hero-brand">
+        <p class="eyebrow">Premium salon system</p>
+        <h1>Luriane Lissa</h1>
+        <p class="hero-copy">Uma fachada digital sofisticada para agenda, comandas, financeiro e cadastros com Firebase + Firestore.</p>
+        <div class="chip-row">
+          <span class="chip" id="firebaseChip">Conectando ao Firebase...</span>
+          <span class="chip">Agenda inteligente</span>
+          <span class="chip">Estilo luxury</span>
         </div>
-        <div class="status" id="statusChip">Modo local ativo</div>
-      </header>
+      </div>
 
-      <section id="viewRoot" class="view-root"></section>
-    </main>
+      <div class="hero-showcase">
+        <div class="showcase-card glow">
+          <strong>Atendimento premium</strong>
+          <small>Fluxo rápido para marcações, encaixes e comandas.</small>
+        </div>
+        <div class="showcase-stack">
+          <div class="mini-card">Faixa de horários elegante</div>
+          <div class="mini-card">Controle de taxas e comissão</div>
+          <div class="mini-card">Visual feminino, blur e sombras</div>
+        </div>
+      </div>
+    </header>
 
-    <button id="fab" class="fab" title="Ação rápida">＋</button>
+    <section class="kpi-grid" id="kpiGrid"></section>
 
-    <nav class="bottom-nav glass" aria-label="Navegação principal">
-      <button class="nav-btn active" data-tab="home"><span>⌂</span><small>Início</small></button>
-      <button class="nav-btn" data-tab="agenda"><span>◷</span><small>Agenda</small></button>
-      <button class="nav-btn" data-tab="comandas"><span>▣</span><small>Comandas</small></button>
-      <button class="nav-btn" data-tab="financeiro"><span>◈</span><small>Financeiro</small></button>
-      <button class="nav-btn" data-tab="config"><span>⚙</span><small>Config</small></button>
-    </nav>
+    <main id="viewRoot" class="view-root"></main>
+  </div>
 
-    <div id="modalRoot"></div>
+  <button class="fab" id="fab" title="Ação rápida">＋</button>
+  <nav class="bottom-nav glass" aria-label="Navegação principal">
+    <button class="nav-btn active" data-tab="home"><span>⌂</span><small>Início</small></button>
+    <button class="nav-btn" data-tab="agenda"><span>◷</span><small>Agenda</small></button>
+    <button class="nav-btn" data-tab="comandas"><span>▣</span><small>Comandas</small></button>
+    <button class="nav-btn" data-tab="financeiro"><span>◈</span><small>Financeiro</small></button>
+    <button class="nav-btn" data-tab="config"><span>⚙</span><small>Config</small></button>
+  </nav>
 
-    <script type="module" src="./app.js"></script>
-  </body>
+  <div id="modalRoot"></div>
+  <script type="module" src="./app.js"></script>
+</body>
 </html>
